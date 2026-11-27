@@ -5,7 +5,7 @@ import { Vector } from "./math.js"
 import { SequentialRoute } from "./route.js"
 import { RaceManager } from "./race.js"
 import { DisplayManager } from "./display.js"
-import { InputManager } from "./input_manager.js"
+import { InputRegistry } from "./input_manager.js"
 
 function subscribe() {
 	window.postMessage({ nfsu2: 'car-on' }, location.origin);
@@ -39,7 +39,7 @@ display.subscribeRaceManager(racer);
 
 let builder = new RouteBuilder();
 
-const inputs = new InputManager();
+const inputs = new InputRegistry();
 const addCheckpointRemove = inputs.register("Numpad5", (e) => {
     if (!builder) return;
 
