@@ -5,6 +5,7 @@ import { GateOverlayRender } from "./ui_overlay.js"
 export const OverlayCanvasID = "checkpoint-gate-overlay";
 export const DisplayDivID = "time-attack-overlay";
 export const TimerID = "time-attack-timer";
+export const CounterID = "time-attack-counter";
 
 export class RaceTimer {
 	constructor(milliseconds = 0) {
@@ -20,11 +21,6 @@ export class RaceTimer {
 	createVisual() {
 		const timerDiv = document.createElement("div");
 		timerDiv.id = TimerID;
-		timerDiv.style.position = "absolute";
-		timerDiv.style.width = "100%";
-		timerDiv.style.bottom = "20%";
-		timerDiv.style.textAlign = "center";
-		timerDiv.style.fontSize = "32px";
 
 		const minutes = document.createElement("span");
 		minutes.id = "minutes";
@@ -66,6 +62,50 @@ export class RaceTimer {
 	}
 }
 
+export class CheckpointCounter {
+	constructor(current = 0, total = 0) {
+		this.current = current;
+		this.total = total;
+	}
+
+	createVisual() {
+		const counterDiv = document.createElement("div");
+		counterDiv.id = CounterID;
+		counterDiv.style.width = "100%";
+		counterDiv.style.textAlign = "center";
+		counterDiv.style.fontSize = "18px";
+
+		const currentCounter = document.createElement("span");
+		currentCounter.id = "current";
+		currentCounter.textContent = "0";
+		counterDiv.appendChild(currentCounter);
+
+		counterDiv.append('/');
+
+		const totalCounter = document.createElement("span");
+		totalCounter.id = "total";
+		totalCounter.textContent = "0";
+		counterDiv.appendChild(totalCounter);
+
+		return counterDiv;
+	}
+
+	setCurrent(counter) {
+		this.current = counter;
+	}
+
+	setTotal(max) {
+		this.total = max;
+	}
+
+	updateFormat() {
+		if (!document.getElementById(CounterID)) return;
+
+		document.getElementById("current").textContent = String(this.current.toFixed(0));
+		document.getElementById("total").textContent = String(this.total.toFixed(0));
+	}
+}
+
 export class DisplayManager {
 	constructor() {
 		this.gate_overlay_canvas = null;
@@ -75,6 +115,7 @@ export class DisplayManager {
 
 		this.display_overlay = null;
 		this.timer = new RaceTimer();
+		this.counter = new CheckpointCounter();
 
 		this.events = new EventTarget();
 	}
@@ -98,13 +139,27 @@ export class DisplayManager {
 
 			this.display_overlay = document.createElement("div");
 			this.display_overlay.id = DisplayDivID;
+			this.display_overlay.style.display = "flex";
+			this.display_overlay.style.flexDirection = "column";
 			this.display_overlay.style.position = "fixed";
 			this.display_overlay.style.height = "100%";
 			this.display_overlay.style.width = "100%";
 			this.display_overlay.style.pointerEvents = "none";
 
+			const container = document.createElement("div");
+			container.style.position = "absolute";
+			container.style.width = "100%";
+			container.style.bottom = "20%";
+			container.style.textAlign = "center";
+			container.style.fontSize = "32px";
+
+			const counter = this.counter.createVisual();
+			container.appendChild(counter);
+
 			const timer = this.timer.createVisual();
-			this.display_overlay.appendChild(timer);
+			container.appendChild(timer);
+
+			this.display_overlay.appendChild(container);
 
 			canvas.parentElement.appendChild(this.display_overlay);
 		});
@@ -150,10 +205,12 @@ export class DisplayManager {
 	subscribeRaceManager(raceManager) {
 		raceManager.events.addEventListener('routeChanged', (e) => {
 			this.updateRouteOverlay(e.detail.route);
+			this.counter.setTotal(e.detail.route.totalCheckpoints);
 		});
 
 		raceManager.events.addEventListener('checkpointCollected', (e) => {
 			this.updateRouteOverlay(raceManager.route);
+			this.counter.setCurrent(raceManager.route.currentCheckpoint);
 		});
 
 		raceManager.events.addEventListener('raceFinished', (e) => {
@@ -162,6 +219,7 @@ export class DisplayManager {
 
 		raceManager.events.addEventListener('raceStarted', (e) => {
 			this.timer.setTime(0);
+			this.counter.setCurrent(0);
 		});
 
 		raceManager.events.addEventListener('raceTick', (e) => {
@@ -187,5 +245,6 @@ export class DisplayManager {
 		}
 
 		this.timer.updateFormat();
+		this.counter.updateFormat();
 	}
 }
