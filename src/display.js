@@ -3,6 +3,68 @@ import { RaceManager } from "./race.js"
 import { GateOverlayRender } from "./ui_overlay.js"
 
 export const OverlayCanvasID = "checkpoint-gate-overlay";
+export const DisplayDivID = "time-attack-overlay";
+export const TimerID = "time-attack-timer";
+
+export class RaceTimer {
+	constructor(milliseconds = 0) {
+		this.time = milliseconds;
+	}
+
+	static #createSpan(id) {
+		const span = document.createElement("span");
+		span.id = id;
+		return span;
+	}
+
+	createVisual() {
+		const timerDiv = document.createElement("div");
+		timerDiv.id = TimerID;
+		timerDiv.style.position = "absolute";
+		timerDiv.style.width = "100%";
+		timerDiv.style.bottom = "20%";
+		timerDiv.style.textAlign = "center";
+		timerDiv.style.fontSize = "32px";
+
+		const minutes = document.createElement("span");
+		minutes.id = "minutes";
+		minutes.textContent = "00";
+		timerDiv.appendChild(minutes);
+
+		timerDiv.append(':');
+
+		const seconds = document.createElement("span");
+		seconds.id = "seconds";
+		seconds.textContent = "00";
+		timerDiv.appendChild(seconds);
+
+		timerDiv.append('.');
+
+		const millis = document.createElement("span");
+		millis.id = "milliseconds";
+		millis.textContent = "000";
+		millis.style.fontSize = "20px";
+		timerDiv.appendChild(millis);
+
+		return timerDiv;
+	}
+
+	setTime(milliseconds) {
+		this.time = milliseconds;
+	}
+
+	updateFormat() {
+		if (!document.getElementById(TimerID)) return;
+
+		const minutes = Math.floor(this.time / 60000);
+		const seconds = Math.floor(this.time / 1000) % 60;
+		const milliseconds = this.time % 1000;
+
+		document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
+		document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
+		document.getElementById("milliseconds").textContent = String(milliseconds.toFixed(0)).padStart(3, "0");
+	}
+}
 
 export class DisplayManager {
 	constructor() {
@@ -10,6 +72,9 @@ export class DisplayManager {
 		this.gate_renderer = null;
 
 		this.is_initializing = false;
+
+		this.display_overlay = null;
+		this.timer = new RaceTimer();
 
 		this.events = new EventTarget();
 	}
@@ -30,6 +95,18 @@ export class DisplayManager {
 			} finally {
 				this.is_initializing = false;
 			}
+
+			this.display_overlay = document.createElement("div");
+			this.display_overlay.id = DisplayDivID;
+			this.display_overlay.style.position = "fixed";
+			this.display_overlay.style.height = "100%";
+			this.display_overlay.style.width = "100%";
+			this.display_overlay.style.pointerEvents = "none";
+
+			const timer = this.timer.createVisual();
+			this.display_overlay.appendChild(timer);
+
+			canvas.parentElement.appendChild(this.display_overlay);
 		});
 	}
 
@@ -82,6 +159,14 @@ export class DisplayManager {
 		raceManager.events.addEventListener('raceFinished', (e) => {
 			this.updateRouteOverlay(raceManager.route);
 		});
+
+		raceManager.events.addEventListener('raceStarted', (e) => {
+			this.timer.setTime(0);
+		});
+
+		raceManager.events.addEventListener('raceTick', (e) => {
+			this.timer.setTime(e.detail.currentTime * 1000);
+		});
 	}
 
 	update(frame_data) {
@@ -100,5 +185,7 @@ export class DisplayManager {
 			this.gate_overlay_canvas.id = OverlayCanvasID;
 			reference.parentElement.insertBefore(this.gate_overlay_canvas, reference.nextSibling);
 		}
+
+		this.timer.updateFormat();
 	}
 }
