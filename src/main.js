@@ -28,6 +28,7 @@ function createOnCheckpointHandler(raceManager) {
             position: checkpoint.center,
             collected_on: car.frame,
             collected_at: car.time,
+            collected_at_manager: raceManager.last_tick_timestamp,
             total_time: raceManager.currentTime,
         });
     };

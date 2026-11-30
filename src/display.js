@@ -133,7 +133,7 @@ export class DisplayManager {
 			this.updateRouteOverlay(raceManager.route);
 			this.display_overlay.checkpointCounter.setCurrent(raceManager.route.currentCheckpoint);
 			this.display_overlay.sectorSplits.setTimestamp(Date.now());
-			this.display_overlay.sectorSplits.setTimeMS(raceManager.currentTime * 1000);
+			this.display_overlay.sectorSplits.setTimeMS(raceManager.currentTimeMS);
 			this.display_overlay.sectorSplits.setSpeed(e.detail.carState.speed);
 		});
 
@@ -147,7 +147,7 @@ export class DisplayManager {
 		});
 
 		raceManager.events.addEventListener('raceTick', (e) => {
-			this.display_overlay.raceTimer.setTimeMS(e.detail.currentTime * 1000);
+			this.display_overlay.raceTimer.setTimeMS(e.detail.currentTimeMS);
 		});
 	}
 

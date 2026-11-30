@@ -10,16 +10,22 @@ class Sector {
 
 export class RaceManager {
 	constructor() {
-		this.currentTime = 0;
+		this.currentTimeMS = 0;
 		this.route = null;
 
 		this.previous_data = null;
 		this.current_data = null;
 
+		this.last_tick_timestamp = null;
+
 		this.last_sector = null;
 		this.last_checkpoint = null;
 
 		this.events = new EventTarget();
+	}
+
+	get currentTime() {
+		return this.currentTimeMS * 1000;
 	}
 
 	static isValidRoute(route) {
@@ -58,7 +64,7 @@ export class RaceManager {
 
 	#dispatchEvents(checkpoint, isFirst, isLast) {
 		if (isFirst) {
-			this.currentTime = 0;
+			this.currentTimeMS = 0;
 
 			this.events.dispatchEvent(
 				this.#createEvent("raceStarted", checkpoint)
@@ -88,10 +94,12 @@ export class RaceManager {
 		if (collected.length == 0) return;
 		// Collected at least one checkpoint
 
+		const now = performance.now();
+
 		collected.forEach((c, i) => {
 			const sector = new Sector(
-				this.current_data.time,
-				this.current_data.time - (this.last_sector ? this.last_sector.timestamp : 0)
+				now,
+				now - (this.last_sector ? this.last_sector.timestamp : 0)
 			);
 			this.last_sector = sector;
 			this.last_checkpoint = c;
@@ -105,13 +113,14 @@ export class RaceManager {
 	}
 
 	tick(dt) {
-		this.currentTime += dt;
+		this.currentTimeMS += dt;
 
 		this.events.dispatchEvent(
 			new CustomEvent("raceTick", {
 				detail: {
 					dt,
 					currentTime: this.currentTime,
+					currentTimeMS: this.currentTimeMS,
 				},
 			})
 		);
@@ -120,8 +129,12 @@ export class RaceManager {
 	update(frame_data) {
 		this.updateData(frame_data);
 
-		if (this.isRacing())
-			this.tick(frame_data.dt);
+		if (this.isRacing()) {
+			const now = performance.now();
+			const dt = this.last_tick_timestamp ? now - this.last_tick_timestamp : 0;
+			this.tick(dt);
+			this.last_tick_timestamp = now;
+		}
 
 		this.updateRoute();
 	}
@@ -129,6 +142,7 @@ export class RaceManager {
 	reset() {
 		this.last_checkpoint = null;
 		this.last_sector = null;
+		this.last_tick_timestamp = null;
 		this.route.reset();
 
 		this.events.dispatchEvent(
