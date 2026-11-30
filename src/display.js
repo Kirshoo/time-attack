@@ -1,190 +1,55 @@
 import { waitForElement } from "./utils.js"
 import { RaceManager } from "./race.js"
 import { GateOverlayRender } from "./ui_overlay.js"
+import { VisualContainer, TimeDisplay, SectorSplits, CheckpointCounter } from "./components/index.js"
 
 export const OverlayCanvasID = "checkpoint-gate-overlay";
-export const DisplayDivID = "time-attack-overlay";
-export const TimerID = "time-attack-timer";
-export const CounterID = "time-attack-counter";
-export const SectorID = "time-attack-sector";
 
-export class RaceTimer {
-	constructor(milliseconds = 0) {
-		this.time = milliseconds;
-	}
+export class HUD extends VisualContainer {
+	constructor() {
+		const timer = new TimeDisplay();
+		timer.setStyle({
+			fontSize: "32px",
+			color: "white",
+		});
 
-	static #createSpan(id) {
-		const span = document.createElement("span");
-		span.id = id;
-		return span;
-	}
+		const counter = new CheckpointCounter();
+		counter.setStyle({
+			fontSize: "18px",
+			color: "white",
+		});
 
-	createVisual() {
-		const timerDiv = document.createElement("div");
-		timerDiv.id = TimerID;
+		const raceContainer = new VisualContainer([counter, timer], {
+			position: "absolute",
+			width: "100%",
+			bottom: "20%",
+			textAlign: "center",
+		});
 
-		const minutes = document.createElement("span");
-		minutes.id = "minutes";
-		minutes.textContent = "00";
-		timerDiv.appendChild(minutes);
+		const splits = new SectorSplits();
+		splits.setStyle({
+			position: "absolute",
+			width: "100%",
+			top: "20%",
+			fontSize: "18px",
+			color: "white",
+			textAlign: "center",
+			display: "flex",
+			justifyContent: "center",
+		});
 
-		timerDiv.append(':');
+		super([raceContainer, splits], {
+			display: "flex",
+			flexDirection: "column",
+			position: "fixed",
+			height: "100%",
+			width: "100%",
+			pointerEvents: "none",
+		});
 
-		const seconds = document.createElement("span");
-		seconds.id = "seconds";
-		seconds.textContent = "00";
-		timerDiv.appendChild(seconds);
-
-		timerDiv.append('.');
-
-		const millis = document.createElement("span");
-		millis.id = "milliseconds";
-		millis.textContent = "000";
-		millis.style.fontSize = "20px";
-		timerDiv.appendChild(millis);
-
-		return timerDiv;
-	}
-
-	setTime(milliseconds) {
-		this.time = milliseconds;
-	}
-
-	updateFormat() {
-		if (!document.getElementById(TimerID)) return;
-
-		const minutes = Math.floor(this.time / 60000);
-		const seconds = Math.floor(this.time / 1000) % 60;
-		const milliseconds = this.time % 1000;
-
-		document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
-		document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
-		document.getElementById("milliseconds").textContent = String(milliseconds.toFixed(0)).padStart(3, "0");
-	}
-}
-
-export class CheckpointCounter {
-	constructor(current = 0, total = 0) {
-		this.current = current;
-		this.total = total;
-	}
-
-	createVisual() {
-		const counterDiv = document.createElement("div");
-		counterDiv.id = CounterID;
-		counterDiv.style.width = "100%";
-		counterDiv.style.textAlign = "center";
-		counterDiv.style.fontSize = "18px";
-
-		const currentCounter = document.createElement("span");
-		currentCounter.id = "current";
-		currentCounter.textContent = "0";
-		counterDiv.appendChild(currentCounter);
-
-		counterDiv.append('/');
-
-		const totalCounter = document.createElement("span");
-		totalCounter.id = "total";
-		totalCounter.textContent = "0";
-		counterDiv.appendChild(totalCounter);
-
-		return counterDiv;
-	}
-
-	setCurrent(counter) {
-		this.current = counter;
-	}
-
-	setTotal(max) {
-		this.total = max;
-	}
-
-	updateFormat() {
-		if (!document.getElementById(CounterID)) return;
-
-		document.getElementById("current").textContent = String(this.current.toFixed(0));
-		document.getElementById("total").textContent = String(this.total.toFixed(0));
-	}
-}
-
-export class SectorTimer {
-	constructor(time = 0, speed = 0, timestamp = 0, showSeconds = 5, useMetric = true) {
-		this.time = time;
-		this.timestamp = timestamp;
-		this.speed = speed;
-		this.showSeconds = showSeconds;
-		this.isMetric = useMetric;
-	}
-
-	createVisual() {
-		const sectorDiv = document.createElement("div");
-		sectorDiv.id = SectorID;
-		sectorDiv.style.position = "absolute";
-		sectorDiv.style.display = "flex";
-		sectorDiv.style.flexDirection = "column";
-		sectorDiv.style.width = "100%";
-		sectorDiv.style.alignItems = "center";
-		sectorDiv.style.top = "20%";
-		sectorDiv.style.textAlign = "center";
-		sectorDiv.style.fontSize = "24px";
-
-		const timeBox = document.createElement("div");
-		timeBox.id = "time";
-		timeBox.style.width = "fit-content";
-		timeBox.style.backgroundColor = "rgba(0, 0, 0, 0.4)";
-		timeBox.textContent = "0";
-		sectorDiv.appendChild(timeBox);
-
-		const speedBox = document.createElement("div");
-		speedBox.id = "speed";
-		speedBox.style.width = "fit-content";
-		speedBox.style.backgroundColor = "rgba(0, 0, 0, 0.4)";
-		speedBox.textContent = "0";
-		sectorDiv.appendChild(speedBox);
-
-		return sectorDiv;
-	}
-
-	setTime(time) {
-		this.time = time;
-	}
-
-	setTimestamp(timestamp) {
-		this.timestamp = timestamp;
-	}
-
-	setSpeed(speed) { // in m/s
-		this.speed = speed;
-	}
-
-	hide() {
-		if (!document.getElementById(SectorID)) return;
-
-		document.getElementById(SectorID).style.display = "none";
-	}
-
-	show() {
-		if (!document.getElementById(SectorID)) return;
-
-		document.getElementById(SectorID).style.display = "flex";
-	}
-
-	updateFormat() {
-		if (!document.getElementById(SectorID)) return;
-
-		if (Date.now() / 1000 > (this.timestamp / 1000) + this.showSeconds) {
-			this.hide();
-			return;
-		}
-
-		this.show();
-
-		let carSpeed = this.speed * 3.6;
-		if (!this.isMetric)
-			carSpeed *= 0.6213712;
-
-		document.getElementById("time").textContent = String(this.time.toFixed(3));
-		document.getElementById("speed").textContent = String(carSpeed.toFixed(2));
+		this.raceTimer = timer;
+		this.checkpointCounter = counter;
+		this.sectorSplits = splits;
 	}
 }
 
@@ -195,10 +60,7 @@ export class DisplayManager {
 
 		this.is_initializing = false;
 
-		this.display_overlay = null;
-		this.timer = new RaceTimer();
-		this.counter = new CheckpointCounter();
-		this.sector = new SectorTimer();
+		this.display_overlay = new HUD();
 
 		this.events = new EventTarget();
 	}
@@ -220,34 +82,7 @@ export class DisplayManager {
 				this.is_initializing = false;
 			}
 
-			this.display_overlay = document.createElement("div");
-			this.display_overlay.id = DisplayDivID;
-			this.display_overlay.style.display = "flex";
-			this.display_overlay.style.flexDirection = "column";
-			this.display_overlay.style.position = "fixed";
-			this.display_overlay.style.height = "100%";
-			this.display_overlay.style.width = "100%";
-			this.display_overlay.style.pointerEvents = "none";
-
-			const container = document.createElement("div");
-			container.style.position = "absolute";
-			container.style.width = "100%";
-			container.style.bottom = "20%";
-			container.style.textAlign = "center";
-			container.style.fontSize = "32px";
-
-			const counter = this.counter.createVisual();
-			container.appendChild(counter);
-
-			const timer = this.timer.createVisual();
-			container.appendChild(timer);
-
-			this.display_overlay.appendChild(container);
-
-			const sector = this.sector.createVisual();
-			this.display_overlay.appendChild(sector);
-
-			canvas.parentElement.appendChild(this.display_overlay);
+			canvas.parentElement.appendChild(this.display_overlay.getVisual());
 		});
 	}
 
@@ -291,15 +126,15 @@ export class DisplayManager {
 	subscribeRaceManager(raceManager) {
 		raceManager.events.addEventListener('routeChanged', (e) => {
 			this.updateRouteOverlay(e.detail.route);
-			this.counter.setTotal(e.detail.route.totalCheckpoints);
+			this.display_overlay.checkpointCounter.setTotal(e.detail.route.totalCheckpoints);
 		});
 
 		raceManager.events.addEventListener('checkpointCollected', (e) => {
 			this.updateRouteOverlay(raceManager.route);
-			this.counter.setCurrent(raceManager.route.currentCheckpoint);
-			this.sector.setTimestamp(Date.now());
-			this.sector.setTime(raceManager.currentTime);
-			this.sector.setSpeed(e.detail.carState.speed);
+			this.display_overlay.checkpointCounter.setCurrent(raceManager.route.currentCheckpoint);
+			this.display_overlay.sectorSplits.setTimestamp(Date.now());
+			this.display_overlay.sectorSplits.setTimeMS(raceManager.currentTime * 1000);
+			this.display_overlay.sectorSplits.setSpeed(e.detail.carState.speed);
 		});
 
 		raceManager.events.addEventListener('raceFinished', (e) => {
@@ -307,12 +142,12 @@ export class DisplayManager {
 		});
 
 		raceManager.events.addEventListener('raceStarted', (e) => {
-			this.timer.setTime(0);
-			this.counter.setCurrent(0);
+			this.display_overlay.raceTimer.setTimeMS(0);
+			this.display_overlay.checkpointCounter.setCurrent(0);
 		});
 
 		raceManager.events.addEventListener('raceTick', (e) => {
-			this.timer.setTime(e.detail.currentTime * 1000);
+			this.display_overlay.raceTimer.setTimeMS(e.detail.currentTime * 1000);
 		});
 	}
 
@@ -333,8 +168,6 @@ export class DisplayManager {
 			reference.parentElement.insertBefore(this.gate_overlay_canvas, reference.nextSibling);
 		}
 
-		this.timer.updateFormat();
-		this.counter.updateFormat();
-		this.sector.updateFormat();
+		this.display_overlay.update();
 	}
 }
