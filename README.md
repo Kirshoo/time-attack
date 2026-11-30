@@ -5,25 +5,55 @@ and finish.
 
 ## Usage
 
-Most of the feedback is only available via browser console.
-
 ### Controls
 
 |Name|Keybind|Description|
 |:---:|:---:|:---|
 |Save Route|Numpad8|Saves all the recorded checkpoints into a route, which can be played through.|
 |Add Checkpoint|Numpad5|Records checkpoint on the car's current position and its orientation.|
-|Export Route|Numpad7|Outputs checkpoint list of the current route into the console, you will have to copy the object if you want to use it later.|
+|Export Route|Numpad7|Outputs checkpoint list of the current route into the console as well as downloads the current route as `my-route.route`.|
+|Import Route|Numpad2|Opens a file explorer window, waiting for `.route` file to be selected. If multiple files were selected, only the first will be processed.|
 |Reset Route|Numpad9|Resets the progress of the route, setting first checkpoint as active.|
+
+### Quick Guide of features
+
+When the game is loaded, Race Timer and Checkpoint Counter will be shown at the bottom of the screen.
+
+![Timer and Checkpoint counter loaded](assets/extension_loaded.jpg)
+
+At the beginning there is no route loaded. You can either create your own by going around and 
+pressing `Add Checkpoint` keybind (see **Controls** section) to add checkpoint to the current route.
+To comfirm the route, press `Save Route` keybind.
+
+Alternatively, you can load previously saved `.route` wtih `Import Route` keybind.
+
+When route was loaded, green checkpoint gates will be rendered on the overlay.
+
+![Checkpoint gate example](assets/checkpoint_gate.jpg)
+
+![Rendering over the HUD](assets/overlaying_the_menu.jpg)
+
+In order to export the current route, use `Export Route` keybind. It will automatically start the download of the route
+as `my-route.route` (automatically incrementing the name, if already exists). This file can be renamed and later on
+shared with others.
+
+Collecting first checkpoint will initialize a race, the timer will be started. Every collected checkpoint will
+make a snapshot of things like:
+- Time when checkpoint was collected
+- Velocity at which car was moving
+
+In order to reset the race and reactivate first checkpoint, use `Reset Route` keybind.
 
 ### Sharing and importing routes
 
-You can export your route using `Export Route` keybind (see **Controls** section). To load someone else's route,
-copy the object and paste it along with this command:
+You can export your route using `Export Route` keybind (see **Controls** section) and import using `Import Route` keybind. 
+
+An alternative way to load someone else's route is to copy the object and paste it along with this command:
 ```
 window.postMessage({timeAttack:"import", checkpoints:/* paste the object here */}, location.origin);
 ```
-It will set the imported route as your current and discard the previous route.
+
+Importing will set the new route as your current and discard the previous route.
 
 ## Building
 
