@@ -28,6 +28,12 @@ export class RaceManager {
 		return this.currentTimeMS * 1000;
 	}
 
+	static isPaused(frame_data) {
+		const state = frame_data.state;
+
+		return !state.world || !state.driving;
+	}
+
 	static isValidRoute(route) {
 		return route instanceof RouteManager && Object.getPrototypeOf(route) !== RouteManager.prototype;
 	}
@@ -129,7 +135,7 @@ export class RaceManager {
 	update(frame_data) {
 		this.updateData(frame_data);
 
-		if (this.isRacing()) {
+		if (this.isRacing() && !RaceManager.isPaused(frame_data)) {
 			const now = performance.now();
 			const dt = this.last_tick_timestamp ? now - this.last_tick_timestamp : 0;
 			this.tick(dt);
