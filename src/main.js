@@ -1,4 +1,5 @@
 import { getPosition, getForward } from "./data_adapter.js"
+import { downloadRoute, openRouteImport } from "./import_popup.js"
 import { RouteBuilder } from "./route_builder.js"
 import { Checkpoint } from "./checkpoint.js"
 import { Vector } from "./math.js"
@@ -61,6 +62,9 @@ const routeResetRemove = inputs.register("Numpad9", (e) => {
 const routeExportRemove = inputs.register("Numpad7", (e) => {
     window.postMessage({ timeAttack: "export" }, location.origin);
 });
+const routeImportRemove = inputs.register("Numpad2", (e) => {
+    openRouteImport();
+});
 
 function setActiveRoute(newRoute) {
     if (!RaceManager.isValidRoute(newRoute)) {
@@ -92,6 +96,7 @@ window.addEventListener("message", (e) => {
     if (m.timeAttack === "export") {
         if (racer.route === null) return;
         console.info(racer.route.checkpoints);
+        downloadRoute(racer.route.checkpoints);
     }
 
     if (m.timeAttack === "import" && m.checkpoints) {
