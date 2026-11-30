@@ -135,14 +135,15 @@ export class RaceManager {
 	update(frame_data) {
 		this.updateData(frame_data);
 
+		const now = performance.now();
+		const dt = this.last_tick_timestamp ? now - this.last_tick_timestamp : 0;
+
 		if (this.isRacing() && !RaceManager.isPaused(frame_data)) {
-			const now = performance.now();
-			const dt = this.last_tick_timestamp ? now - this.last_tick_timestamp : 0;
 			this.tick(dt);
-			this.last_tick_timestamp = now;
 		}
 
 		this.updateRoute();
+		this.last_tick_timestamp = now;
 	}
 
 	reset() {
