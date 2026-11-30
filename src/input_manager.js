@@ -33,7 +33,6 @@ export class InputRegistry {
 
 		// Take a snapshot of handlers set, in case it is changed during the execution of a loop
 		for (const handler of [...handlers]) {
-			console.info(handler);
 			handler(event);
 		}
 	}
