@@ -132,9 +132,8 @@ export class DisplayManager {
 		raceManager.events.addEventListener('checkpointCollected', (e) => {
 			this.updateRouteOverlay(raceManager.route);
 			this.display_overlay.checkpointCounter.setCurrent(raceManager.route.currentCheckpoint);
+			this.display_overlay.sectorSplits.setSector(raceManager.last_sector);
 			this.display_overlay.sectorSplits.setTimestamp(Date.now());
-			this.display_overlay.sectorSplits.setTimeMS(raceManager.currentTimeMS);
-			this.display_overlay.sectorSplits.setSpeed(e.detail.carState.speed);
 		});
 
 		raceManager.events.addEventListener('raceFinished', (e) => {

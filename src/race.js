@@ -2,9 +2,10 @@ import { RouteManager } from "./route.js"
 import { getPosition } from "./data_adapter.js"
 
 class Sector {
-	constructor(timestamp, time) {
+	constructor(timestamp = 0, time = 0, speed = 0) {
 		this.timestamp = timestamp;
 		this.time = time;
+		this.speed = speed;
 	}
 }
 
@@ -100,12 +101,12 @@ export class RaceManager {
 		if (collected.length == 0) return;
 		// Collected at least one checkpoint
 
-		const now = performance.now();
-
 		collected.forEach((c, i) => {
+
 			const sector = new Sector(
-				now,
-				now - (this.last_sector ? this.last_sector.timestamp : 0)
+				this.currentTimeMS,
+				this.currentTimeMS - (this.last_sector ? this.last_sector.timestamp : 0),
+				this.current_data.speed
 			);
 			this.last_sector = sector;
 			this.last_checkpoint = c;

@@ -34,6 +34,11 @@ export class SectorSplits extends TemporaryDisplay {
 		});
 	}
 
+	setSector(sector) {
+		this.setTimeMS(sector.timestamp);
+		this.setSpeed(sector.speed);
+	}
+
 	setTimeMS(time) {
 		this.timer.setTimeMS(time);
 	}
