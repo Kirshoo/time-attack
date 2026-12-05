@@ -29,7 +29,7 @@ export class SpeedDisplay extends VisualComponent {
 
 	updateFormat() {
 		let carSpeed = this.speed * 3.6;
-		if (!this.isMetric)
+		if (!this.useMetric)
 			carSpeed *= 0.6213712;
 
 		this.parts.velocity.textContent = String(carSpeed.toFixed(0));
