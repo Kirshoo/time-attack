@@ -1,4 +1,5 @@
 import { RouteManager } from "./route.js"
+import { Lap } from "./lap.js"
 import { getPosition } from "./data_adapter.js"
 
 class Sector {
@@ -21,6 +22,10 @@ export class RaceManager {
 
 		this.last_sector = null;
 		this.last_checkpoint = null;
+
+		this.last_lap = null;
+		this.current_lap = null;
+		this.best_lap = null;
 
 		this.events = new EventTarget();
 	}
@@ -47,6 +52,9 @@ export class RaceManager {
 
 		this.route = newRoute;
 		this.reset();
+
+		this.last_lap = null;
+		this.best_lap = null; // Can be changed to best lap from memory later on
 	}
 
 	isRacing() {
@@ -104,6 +112,7 @@ export class RaceManager {
 		collected.forEach((c, i) => {
 			if (first && i === 0) {
 				this.currentTimeMS = 0;
+				this.current_lap = new Lap();
 			}
 
 			const sector = new Sector(
@@ -114,11 +123,20 @@ export class RaceManager {
 			this.last_sector = sector;
 			this.last_checkpoint = c;
 
+			this.current_lap.addSector(sector);
+			this.current_lap.setTime(this.currentTimeMS);
+
 			this.#dispatchEvents(
 				c, 
 				first && i === 0, 
 				this.route.completed && i === collected.length - 1
 			);
+
+			if (this.route.completed && i === collected.length - 1) {
+				this.last_lap = this.current_lap;
+				if (!this.best_lap || this.best_lap.final_time > this.current_lap.final_time)
+					this.best_lap = this.current_lap;
+			}
 		});
 	}
 
@@ -154,6 +172,7 @@ export class RaceManager {
 		this.last_checkpoint = null;
 		this.last_sector = null;
 		this.last_tick_timestamp = null;
+		this.current_lap = null;
 		this.route.reset();
 
 		this.events.dispatchEvent(
