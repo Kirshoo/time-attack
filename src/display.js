@@ -131,7 +131,14 @@ export class DisplayManager {
 
 		raceManager.events.addEventListener('checkpointCollected', (e) => {
 			this.updateRouteOverlay(raceManager.route);
+
 			this.display_overlay.checkpointCounter.setCurrent(raceManager.route.currentCheckpoint);
+
+			if (raceManager.best_lap) {
+				this.display_overlay.sectorSplits.setCompareSector(raceManager.best_lap.sectorTime(raceManager.route.currentCheckpoint - 1));
+			} else {
+				this.display_overlay.sectorSplits.setCompareSector(raceManager.last_sector);
+			}
 			this.display_overlay.sectorSplits.setSector(raceManager.last_sector);
 			this.display_overlay.sectorSplits.setTimestamp(Date.now());
 		});
