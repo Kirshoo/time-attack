@@ -71,15 +71,15 @@ export class RaceManager {
 
 	#dispatchEvents(checkpoint, isFirst, isLast) {
 		if (isFirst) {
-			this.currentTimeMS = 0;
-
 			this.events.dispatchEvent(
 				this.#createEvent("raceStarted", checkpoint)
 			);
 		}
+		
 		this.events.dispatchEvent(
 			this.#createEvent("checkpointCollected", checkpoint)
 		);
+
 		if (isLast) {
 			this.events.dispatchEvent(
 				this.#createEvent("raceFinished", checkpoint)
@@ -102,6 +102,9 @@ export class RaceManager {
 		// Collected at least one checkpoint
 
 		collected.forEach((c, i) => {
+			if (first && i === 0) {
+				this.currentTimeMS = 0;
+			}
 
 			const sector = new Sector(
 				this.currentTimeMS,
