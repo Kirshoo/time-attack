@@ -31,7 +31,7 @@ export class RaceManager {
 	}
 
 	get currentTime() {
-		return this.currentTimeMS * 1000;
+		return this.currentTimeMS / 1000;
 	}
 
 	static isPaused(frame_data) {
