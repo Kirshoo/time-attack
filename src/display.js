@@ -105,6 +105,7 @@ export class DisplayManager {
 		if (!canvas) {
 			canvas = document.createElement("canvas");
 			canvas.id = OverlayCanvasID;
+			canvas.style.pointerEvents = "none";
 
 			reference_canvas.parentElement.insertBefore(canvas, reference_canvas.nextSibling);
 		}
