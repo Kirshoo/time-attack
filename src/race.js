@@ -13,12 +13,14 @@ class Sector {
 export class RaceManager {
 	constructor() {
 		this.currentTimeMS = 0;
+		this.realTimeMS = 0;
 		this.route = null;
 
 		this.previous_data = null;
 		this.current_data = null;
 
 		this.last_tick_timestamp = null;
+		this.current_tick_timestamp = null;
 
 		this.last_sector = null;
 		this.last_checkpoint = null;
@@ -32,6 +34,10 @@ export class RaceManager {
 
 	get currentTime() {
 		return this.currentTimeMS / 1000;
+	}
+
+	get realTime() {
+		return this.realTimeMS / 1000;
 	}
 
 	static isPaused(frame_data) {
@@ -66,6 +72,11 @@ export class RaceManager {
 			this.previous_data = this.current_data;
 
 		this.current_data = data;
+
+		if (this.current_tick_timestamp)
+			this.last_tick_timestamp = this.current_tick_timestamp;
+
+		this.current_tick_timestamp = performance.now();
 	}
 
 	#createEvent(type, checkpoint) {
@@ -112,6 +123,7 @@ export class RaceManager {
 		collected.forEach((c, i) => {
 			if (first && i === 0) {
 				this.currentTimeMS = 0;
+				this.realTimeMS = 0;
 				this.current_lap = new Lap();
 			}
 
@@ -154,18 +166,20 @@ export class RaceManager {
 		);
 	}
 
+	update_timers(dt) {
+		if (this.isRacing() && !RaceManager.isPaused(this.current_data))
+			this.tick(dt);
+
+		this.realTimeMS += dt;
+	}
+
 	update(frame_data) {
 		this.updateData(frame_data);
 
-		const now = performance.now();
-		const dt = this.last_tick_timestamp ? now - this.last_tick_timestamp : 0;
-
-		if (this.isRacing() && !RaceManager.isPaused(frame_data)) {
-			this.tick(dt);
-		}
+		const dt = this.last_tick_timestamp ? this.current_tick_timestamp - this.last_tick_timestamp : 0;
+		this.update_timers(dt);
 
 		this.updateRoute();
-		this.last_tick_timestamp = now;
 	}
 
 	reset() {
