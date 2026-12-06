@@ -1,11 +1,9 @@
-import { VisualComponent } from "./VisualComponent.js"
+import { ValueComponent } from "./ValueComponent.js"
 
-export class TimeDisplay extends VisualComponent {
-	constructor(milliseconds = 0, millisFontSize = "20px") {
-		super();
+export class TimeDisplay extends ValueComponent {
+	constructor(milliseconds = 0) {
+		super(milliseconds);
 
-		this.time = milliseconds;
-		this.millisFontSize = millisFontSize;
 		this.parts = {};
 	}
 
@@ -34,14 +32,10 @@ export class TimeDisplay extends VisualComponent {
 		return div;
 	}
 
-	setTimeMS(milliseconds) {
-		this.time = milliseconds;
-	}
-
-	updateFormat() {
-		const minutes = Math.floor(this.time / 60000);
-		const seconds = Math.floor(this.time / 1000) % 60;
-		const milliseconds = this.time % 1000;
+	formatValue(time) {
+		const minutes = Math.floor(time / 60000);
+		const seconds = Math.floor(time / 1000) % 60;
+		const milliseconds = time % 1000;
 
 		this.parts.minutes.textContent = String(minutes).padStart(2, "0");
 		this.parts.seconds.textContent = String(seconds).padStart(2, "0");

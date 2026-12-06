@@ -148,12 +148,12 @@ export class DisplayManager {
 		});
 
 		raceManager.events.addEventListener('raceStarted', (e) => {
-			this.display_overlay.raceTimer.setTimeMS(0);
+			this.display_overlay.raceTimer.setValue(0);
 			this.display_overlay.checkpointCounter.setCurrent(0);
 		});
 
 		raceManager.events.addEventListener('raceTick', (e) => {
-			this.display_overlay.raceTimer.setTimeMS(e.detail.currentTimeMS);
+			this.display_overlay.raceTimer.setValue(e.detail.currentTimeMS);
 		});
 	}
 

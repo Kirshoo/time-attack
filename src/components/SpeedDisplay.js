@@ -1,10 +1,9 @@
-import { VisualComponent } from "./VisualComponent.js"
+import { ValueComponent } from "./ValueComponent.js"
 
-export class SpeedDisplay extends VisualComponent {
+export class SpeedDisplay extends ValueComponent {
 	constructor(speed = 0, useMetric = true) {
-		super();
-
-		this.speed = speed;
+		super(speed);
+		
 		this.useMetric = useMetric;
 
 		this.parts = {};
@@ -23,12 +22,8 @@ export class SpeedDisplay extends VisualComponent {
 		return div;
 	}
 
-	setSpeed(newSpeed) {
-		this.speed = newSpeed;
-	}
-
-	updateFormat() {
-		let carSpeed = this.speed * 3.6;
+	formatValue(speed) {
+		let carSpeed = speed * 3.6;
 		if (!this.useMetric)
 			carSpeed *= 0.6213712;
 

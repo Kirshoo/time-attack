@@ -2,15 +2,14 @@ import { TemporaryDisplay } from "./TemporaryDisplay.js"
 import { VisualContainer } from "./VisualContainer.js"
 import { TimeDisplay } from "./TimeDisplay.js"
 import { SpeedDisplay } from "./SpeedDisplay.js"
-import { TimeCompareDisplay } from "./TimeCompareDisplay.js"
-import { SpeedCompareDisplay } from "./SpeedCompareDisplay.js"
+import { DeltaWrapper } from "./DeltaWrapper.js"
 
 export class SectorSplits extends TemporaryDisplay {
 	constructor(time = 0, speed = 0, timestamp = 0, showSeconds = 5, useMetric = true) {
 		const timerDisplay = new TimeDisplay(time);
-		const timerCompare = new TimeCompareDisplay(time);
+		const timerCompare = new DeltaWrapper(new TimeDisplay(time), time);
 		const speedDisplay = new SpeedDisplay(speed, useMetric);
-		const speedCompare = new SpeedCompareDisplay(speed, useMetric);
+		const speedCompare = new DeltaWrapper(new SpeedDisplay(speed, useMetric), speed);
 
 		const timerSplit = new VisualContainer([timerDisplay, timerCompare], {
 			display: "flex",
@@ -64,18 +63,18 @@ export class SectorSplits extends TemporaryDisplay {
 	}
 
 	setCompareSector(sector) {
-		this.timerCompare.setTimeMS(sector.timestamp);
-		this.speedCompare.setSpeed(sector.speed);
+		this.timerCompare.setReference(sector.timestamp);
+		this.speedCompare.setReference(sector.speed);
 	}
 
 	setTimeMS(time) {
-		this.timer.setTimeMS(time);
-		this.timerCompare.setCompareTimeMS(time);
+		this.timer.setValue(time);
+		this.timerCompare.setValue(time);
 	}
 
 	setSpeed(speed) {
-		this.speedDisplay.setSpeed(speed);
-		this.speedCompare.setCompareSpeed(speed);
+		this.speedDisplay.setValue(speed);
+		this.speedCompare.setValue(speed);
 	}
 
 	setTimestamp(timestamp) {
