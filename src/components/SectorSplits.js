@@ -21,7 +21,7 @@ export class SectorSplits extends TemporaryDisplay {
 		const speedSplit = new VisualContainer([speedDisplay, speedCompare], {
 			display: "flex",
 			flexDirection: "row",
-			width: "fit-content",
+			width: "100%",
 			alignItems: "center",
 		});
 
@@ -42,6 +42,7 @@ export class SectorSplits extends TemporaryDisplay {
 
 		const elementStyle = {
 			padding: "0px 5px",
+			flex: 1,
 		};
 
 		this.timer = timerDisplay;
