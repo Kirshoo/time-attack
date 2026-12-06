@@ -162,7 +162,6 @@ export class DisplayManager {
 		if (!this.gate_renderer) return;
 
 		this.gate_renderer.updateMatrices(frame_data.view, frame_data.proj);
-		this.gate_renderer.render();
 
 		const { exists, reference } = this.tryGetReferenceCanvas();
 		if (!exists) return;
@@ -175,6 +174,7 @@ export class DisplayManager {
 			reference.parentElement.insertBefore(this.gate_overlay_canvas, reference.nextSibling);
 		}
 
+		this.gate_renderer.render();
 		this.display_overlay.update();
 	}
 }
