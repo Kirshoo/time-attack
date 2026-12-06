@@ -49,12 +49,36 @@ export class SectorSplits extends TemporaryDisplay {
 
 		this.timerCompare = timerCompare;
 		this.timerCompare.setStyle(elementStyle);
+		SectorSplits.#subscribeStyleEvent(this.timerCompare, {
+			positive: { backgroundColor: "rgba(255, 0, 0, 0.4)" },
+			neutral: { backgroundColor: "rgba(0, 0, 0, 0.0)" },
+			negative: { backgroundColor: "rgba(0, 0, 255, 0.4)" },
+		});
 
 		this.speedDisplay = speedDisplay;
 		this.speedDisplay.setStyle(elementStyle);
 
 		this.speedCompare = speedCompare;
 		this.speedCompare.setStyle(elementStyle);
+		SectorSplits.#subscribeStyleEvent(this.speedCompare, {
+			positive: { backgroundColor: "rgba(0, 255, 0, 0.4)" },
+			neutral: { backgroundColor: "rgba(0, 0, 0, 0.0)" },
+			negative: { backgroundColor: "rgba(255, 166, 0, 0.4)" },
+		});
+	}
+
+	static #subscribeStyleEvent(component, styles) {
+		component.events.addEventListener('deltaChanged', (event) => {
+			const { delta } = event.detail;
+
+			if (delta > 0) {
+				component.setStyle(styles.positive);
+			} else if (delta < 0) {
+				component.setStyle(styles.negative);
+			} else {
+				component.setStyle(styles.neutral);
+			}
+		});
 	}
 
 	setSector(sector) {
