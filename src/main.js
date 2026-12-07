@@ -6,7 +6,7 @@ import { Vector } from "./math.js"
 import { SequentialRoute } from "./route.js"
 import { RaceManager } from "./race.js"
 import { DisplayManager } from "./display.js"
-import { InputRegistry } from "./input_manager.js"
+import { InputRegistry, Keybind } from "./input_manager.js"
 
 function subscribe() {
 	window.postMessage({ nfsu2: 'car-on' }, location.origin);
@@ -42,13 +42,21 @@ display.subscribeRaceManager(racer);
 let builder = new RouteBuilder();
 
 const inputs = new InputRegistry();
-const addCheckpointRemove = inputs.register("Numpad5", (e) => {
+
+// ### KEYBINDS
+
+// TODO: Replace "Numpad5", etc. with something received from storage
+
+const checkpointAddKey = new Keybind("Numpad5", inputs);
+checkpointAddKey.assign((e) => {
     if (!builder) return;
 
     console.info("Added checkpoint at", getPosition(racer.current_data));
     builder.pushCheckpoint(getPosition(racer.current_data), getForward(racer.current_data), 30);
 });
-const routeSaveRemove = inputs.register("Numpad8", (e) => {
+
+const routeSaveKey = new Keybind("Numpad8", inputs);
+routeSaveKey.assign((e) => {
     if (!builder) return;
 
     if (!setActiveRoute(new SequentialRoute(builder.export())))
@@ -56,14 +64,20 @@ const routeSaveRemove = inputs.register("Numpad8", (e) => {
     console.info("Created route with", builder.checkpoints.length, "checkpoints!");
     builder = new RouteBuilder();
 });
-const routeResetRemove = inputs.register("Numpad9", (e) => {
+
+const routeResetKey = new Keybind("Numpad9", inputs);
+routeResetKey.assign((e) => {
     console.info("Route completion reset! Back at the start!");
     racer.reset();
 });
-const routeExportRemove = inputs.register("Numpad7", (e) => {
+
+const routeExportKey = new Keybind("Numpad7", inputs);
+routeExportKey.assign((e) => {
     window.postMessage({ timeAttack: "export" }, location.origin);
 });
-const routeImportRemove = inputs.register("Numpad2", (e) => {
+
+const routeImportKey = new Keybind("Numpad2", inputs);
+routeImportKey.assign((e) => {
     openRouteImport();
 });
 

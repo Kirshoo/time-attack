@@ -47,3 +47,43 @@ export class InputRegistry {
 		}
 	}
 }
+
+export class Keybind {
+	constructor(code, registry) {
+		this.keycode = code;
+		this.registry = registry;
+
+		this.handler = null;
+		this.deleteHandler = null;
+	}
+
+	get keyCode() {
+		return this.keycode;
+	}
+
+	#deregister() {
+		if (this.deleteHandler) {
+			this.deleteHandler();
+			this.deleteHandler = null;
+		}
+	}
+
+	changeCode(newCode) {
+		this.keycode = newCode;
+
+		if (this.handler)
+			this.assign(this.handler);
+	}
+
+	assign(handler) {
+		this.#deregister();
+		
+		this.handler = handler;
+		this.deleteHandler = this.registry.register(this.keycode, this.handler);
+	}
+
+	dispose() {
+		this.#deregister();
+		this.handler = null;
+	}
+}
