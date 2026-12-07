@@ -28,7 +28,7 @@ When the game is loaded, Race Timer and Checkpoint Counter will be shown at the 
 
 ![Timer and Checkpoint counter loaded](assets/extension_loaded.jpg)
 
-At the beginning there is no route loaded. You can either create your own by going around and 
+At the beginning there is no route loaded. You can create your own by going around and 
 pressing `Add Checkpoint` keybind (see **Controls** section) to add checkpoint to the current route.
 After adding all checkpoints, press `Save Route` keybind to comfirm the route.
 
