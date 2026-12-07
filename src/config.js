@@ -44,7 +44,6 @@ export function onChangeHandler(name, handler) {
 
 		const update = changed[KEYBIND_STORAGE_KEY];
 		if (!update) return;
-		console.info("[TimeAttack] Storage changed:", changed);
 
 		if (!handler) return;
 
