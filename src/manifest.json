@@ -3,6 +3,9 @@
   "name": "Time Attack",
   "version": "1.0.0",
   "description": "Provides tools and features to do time attacks in free roam.",
+  "permissions": [
+    "storage"
+  ],
   "content_scripts": [
     {
       "matches": [ "*://nfsu2.xyz/*" ],
