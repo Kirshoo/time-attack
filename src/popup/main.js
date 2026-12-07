@@ -55,6 +55,13 @@ const keybinds = [
 	{ name: "route-import", displayName: "Import Route", defaultValue: "Numpad2" },
 ]
 
+async function resetAllBinds() {
+	for (const keybind of keybinds) {
+		await config.saveKeybind(keybind.name, keybind.defaultValue);
+	}
+}
+
+document.getElementById("reset-keybinds").onclick = () => resetAllBinds();
 const container = document.getElementById("keybinds");
 for (const keybind of keybinds) {
 	createKeybindSelector(keybind.name, keybind.displayName, keybind.defaultValue).then(elem => container.appendChild(elem));
