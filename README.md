@@ -7,13 +7,20 @@ and finish.
 
 ### Controls
 
-|Name|Keybind|Description|
+|Name|Default Keybind|Description|
 |:---:|:---:|:---|
 |Save Route|Numpad8|Saves all the recorded checkpoints into a route, which can be played through.|
 |Add Checkpoint|Numpad5|Records checkpoint on the car's current position and its orientation.|
 |Export Route|Numpad7|Outputs checkpoint list of the current route into the console as well as downloads the current route as `my-route.route`.|
 |Import Route|Numpad2|Opens a file explorer window, waiting for `.route` file to be selected. If multiple files were selected, only the first will be processed.|
 |Reset Route|Numpad9|Resets the progress of the route, setting first checkpoint as active.|
+
+You can change the default keybinds in extension menu. Navigate to your extension list and select `Time Attack`.
+After selecting it, a popup with controls will appear. Press on the keybind in order to reconfigure it.
+
+![Selecting Time Attack extension on firefox](assets/extension_select.jpg)
+
+![Time Attack Controls Popup](assets/controls_popup.jpg)
 
 ### Quick Guide of features
 
@@ -23,7 +30,7 @@ When the game is loaded, Race Timer and Checkpoint Counter will be shown at the 
 
 At the beginning there is no route loaded. You can either create your own by going around and 
 pressing `Add Checkpoint` keybind (see **Controls** section) to add checkpoint to the current route.
-To comfirm the route, press `Save Route` keybind.
+After adding all checkpoints, press `Save Route` keybind to comfirm the route.
 
 Alternatively, you can load previously saved `.route` wtih `Import Route` keybind.
 
