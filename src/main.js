@@ -77,6 +77,8 @@ function setActiveRoute(newRoute) {
     return true;
 }
 
+const subscribeInterval = setInterval(subscribe, 2000);
+
 window.addEventListener("message", (e) => {
 	if (e.source !== window || !e.data) return;
     const m = e.data;
@@ -84,6 +86,7 @@ window.addEventListener("message", (e) => {
     if (m.nfsu2 === 'feed-ready') {
         console.info("Feed updated:", m);
         display.init(m.canvas);
+        clearInterval(subscribeInterval);
     }
 
     if (m.nfsu2 === "car") {
@@ -113,5 +116,3 @@ window.addEventListener("message", (e) => {
 window.addEventListener("keydown", (e) => inputs.trigger(e.code, e));
 
 window.addEventListener("beforeunload", (e) => unsubscribe());
-
-subscribe();
