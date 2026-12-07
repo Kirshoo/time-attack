@@ -6,6 +6,7 @@ import { Vector } from "./math.js"
 import { SequentialRoute } from "./route.js"
 import { RaceManager } from "./race.js"
 import { DisplayManager } from "./display.js"
+import * as config from "./config.js"
 import { InputRegistry, Keybind } from "./input_manager.js"
 
 function subscribe() {
@@ -16,6 +17,23 @@ function subscribe() {
 function unsubscribe() {
 	window.postMessage({ nfsu2: 'car-off' }, location.origin);
     window.postMessage({ nfsu2: 'view-off' }, location.origin);
+}
+
+function registerKeybind(registry, name, defaultKey, handler) {
+    const keybind = new Keybind(defaultKey, registry);
+    keybind.assign(handler);
+
+    config.getKeybind(name).then(savedKey => {
+        if (!savedKey) return;
+
+        keybind.changeCode(savedKey);
+    });
+
+    config.onChangeHandler(name, newCode => {
+        keybind.changeCode(newCode);
+    })
+
+    return keybind;
 }
 
 const racer = new RaceManager();
@@ -45,18 +63,14 @@ const inputs = new InputRegistry();
 
 // ### KEYBINDS
 
-// TODO: Replace "Numpad5", etc. with something received from storage
-
-const checkpointAddKey = new Keybind("Numpad5", inputs);
-checkpointAddKey.assign((e) => {
+const checkpointAddKey = registerKeybind(inputs, "checkpoint-add", "Numpad5", (e) => {
     if (!builder) return;
 
     console.info("Added checkpoint at", getPosition(racer.current_data));
     builder.pushCheckpoint(getPosition(racer.current_data), getForward(racer.current_data), 30);
 });
 
-const routeSaveKey = new Keybind("Numpad8", inputs);
-routeSaveKey.assign((e) => {
+const routeSaveKey = registerKeybind(inputs, "route-save", "Numpad8", (e) => {
     if (!builder) return;
 
     if (!setActiveRoute(new SequentialRoute(builder.export())))
@@ -65,19 +79,16 @@ routeSaveKey.assign((e) => {
     builder = new RouteBuilder();
 });
 
-const routeResetKey = new Keybind("Numpad9", inputs);
-routeResetKey.assign((e) => {
+const routeResetKey = registerKeybind(inputs, "route-reset", "Numpad9", (e) => {
     console.info("Route completion reset! Back at the start!");
     racer.reset();
 });
 
-const routeExportKey = new Keybind("Numpad7", inputs);
-routeExportKey.assign((e) => {
+const routeExportKey = registerKeybind(inputs, "route-export", "Numpad7", (e) => {
     window.postMessage({ timeAttack: "export" }, location.origin);
 });
 
-const routeImportKey = new Keybind("Numpad2", inputs);
-routeImportKey.assign((e) => {
+const routeImportKey = registerKeybind(inputs, "route-import", "Numpad2", (e) => {
     openRouteImport();
 });
 
