@@ -63,14 +63,12 @@ Run the following commands:
 npm install
 
 # Bundle all of the src javascript into single .js file
-# Should also create build/ directory
-# if not, run this command:
-# mkdir build
-npx esbuild src/main.js --bundle --outfile=build/script.js
-
-# Copy over the manifest.json
-cp src/manifest.json build/manifest.json
+# and copy over the manifest.json
+npm run build
 ```
+
+If build was successful, temporary load extension into your browser of choice (you might have to look up how
+to do so for your browser.)
 
 ### Tests
 

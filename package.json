@@ -1,5 +1,9 @@
 {
   "dependencies": {
+    "cpy-cli": "^7.0.0",
     "esbuild": "^0.28.2"
+  },
+  "scripts": {
+    "build": "npx esbuild src/main.js --bundle --outfile=build/script.js && cpy --flat --update src/manifest.json build"
   }
 }
