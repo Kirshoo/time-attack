@@ -1,0 +1,32 @@
+body {
+    width: 300px;
+    height: fit-content;
+    background-color: rgb(40, 40, 40);
+    overflow: clip;
+}
+
+.container {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#keybinds div {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    font-size: 20px;
+    padding: 5px;
+    color: white;
+}
+
+#keybinds .display-name {
+    font-weight: bold;
+}
+
+#keybinds .keybind-selector {
+    border-radius: 5px;
+    background-color: rgba(0, 0, 0, 0.2);
+    color: limegreen;
+}
