@@ -16,8 +16,12 @@ async function createKeybindSelector(name, displayName, defaultValue) {
 	const keybindButton = document.createElement("button");
 	keybindButton.classList.add("keybind-selector");
 
-	const savedKey = await config.getKeybind(name);
-	setKeybindText(keybindButton, savedKey ?? defaultValue);
+	let savedKey = await config.getKeybind(name);
+	if (!savedKey) {
+		await config.saveKeybind(name, defaultValue);
+		savedKey = defaultValue;
+	}
+	setKeybindText(keybindButton, savedKey);
 
 	keybindButton.onclick = async function () {
 		if (keybindButton.disabled) return;
@@ -29,7 +33,7 @@ async function createKeybindSelector(name, displayName, defaultValue) {
 			const nextKey = await config.getNextKey();
 
 			if (!nextKey) {
-				setKeybindText(keybindButton, savedKey ?? defaultValue);
+				setKeybindText(keybindButton, savedKey);
 				return;
 			}
 
@@ -37,7 +41,7 @@ async function createKeybindSelector(name, displayName, defaultValue) {
 			setKeybindText(keybindButton, nextKey);
 		} catch (error) {
 			console.error(`Failed to assign keybind to '${name}':`, error);
-			setKeybindText(keybindButton, savedKey ?? defaultValue);
+			setKeybindText(keybindButton, savedKey);
 		} finally {
 			keybindButton.disabled = false;
 		}
@@ -55,6 +59,13 @@ const keybinds = [
 	{ name: "route-import", displayName: "Import Route", defaultValue: "Numpad2" },
 ]
 
+async function createAllKeybinds(div) {
+	for (const keybind of keybinds) {
+		const elem = await createKeybindSelector(keybind.name, keybind.displayName, keybind.defaultValue);
+		div.appendChild(elem);
+	}
+}
+
 async function resetAllBinds() {
 	for (const keybind of keybinds) {
 		await config.saveKeybind(keybind.name, keybind.defaultValue);
@@ -63,6 +74,4 @@ async function resetAllBinds() {
 
 document.getElementById("reset-keybinds").onclick = () => resetAllBinds();
 const container = document.getElementById("keybinds");
-for (const keybind of keybinds) {
-	createKeybindSelector(keybind.name, keybind.displayName, keybind.defaultValue).then(elem => container.appendChild(elem));
-}
+createAllKeybinds(container);
