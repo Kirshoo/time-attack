@@ -4,6 +4,6 @@
     "esbuild": "^0.28.2"
   },
   "scripts": {
-    "build": "npx esbuild src/main.js --bundle --outfile=build/script.js && cpy --flat --update src/manifest.json build"
+    "build": "npx esbuild src/main.js --bundle --outfile=build/script.js && cpy --flat --update src/manifest.json build && npx esbuild src/popup/main.js --bundle --outfile=build/popup/main.js && cpy --update src/popup/* build/popup"
   }
 }
