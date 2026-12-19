@@ -14,9 +14,12 @@ function getQuad(checkpoint) {
 	]
 }
 
+const CHECKPOINT_DRAW_LIMIT = 1000;
+
 export class GateOverlayRender {
 	constructor(overlay_canvas) {
 		this.canvas = overlay_canvas;
+		this.checkpointCount = 0;
 	}
 
 	static async create(overlay_canvas) {
@@ -56,10 +59,17 @@ export class GateOverlayRender {
 			usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
 		});
 
+		const checkpointData = new Float32Array([
+			-0.5, 1.0, 0.0,
+			-0.5, 0.0, 0.0,
+			 0.5, 0.0, 0.0,
+			 0.5, 1.0, 0.0,
+		]);
 		this.vertexBuffer = this.device.createBuffer({
 			size: 4 * 3 * 4, // 4 * float32x3
 			usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
 		});
+		this.device.queue.writeBuffer(this.vertexBuffer, 0, checkpointData);
 
 		// Draw only one quad at the time
 		const indexData = new Uint32Array([
@@ -71,6 +81,11 @@ export class GateOverlayRender {
 			usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST,
 		});
 		this.device.queue.writeBuffer(this.indexBuffer, 0, indexData);
+
+		this.instanceBuffer = this.device.createBuffer({
+		  size: CHECKPOINT_DRAW_LIMIT * 3 * 3 * 4,
+		  usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
+		});
 
 		this.layout = this.device.createBindGroupLayout({
 			entries: [{
@@ -118,14 +133,15 @@ export class GateOverlayRender {
 			}],
 		});
 
-		if (this.drawGates) {
+		if (this.drawGates && this.checkpointCount > 0) {
 			renderPass.setPipeline(this.pipeline);
 			renderPass.setBindGroup(0, this.bindGroup);
 
 			renderPass.setVertexBuffer(0, this.vertexBuffer);
+			renderPass.setVertexBuffer(1, this.instanceBuffer);
 			renderPass.setIndexBuffer(this.indexBuffer, "uint32");
 
-			renderPass.drawIndexed(6);
+			renderPass.drawIndexed(6, this.checkpointCount);
 		}
 
 		renderPass.end();
@@ -156,9 +172,26 @@ export class GateOverlayRender {
 				module: shader,
 				buffers: [{
 					arrayStride: 3 * 4,
+					stepMode: "vertex",
 					attributes: [{
 						shaderLocation: 0,
 						offset: 0,
+						format: "float32x3",
+					}],
+				}, {
+					arrayStride: 3 * 3 * 4,
+					stepMode: "instance",
+					attributes: [{
+						shaderLocation: 1,
+						offset: 0 * 3 * 4,
+						format: "float32x3",
+					}, {
+						shaderLocation: 2,
+						offset: 1 * 3 * 4,
+						format: "float32x3",
+					}, {
+						shaderLocation: 3,
+						offset: 2 * 3 * 4,
 						format: "float32x3",
 					}],
 				}],
@@ -203,9 +236,16 @@ export class GateOverlayRender {
 
 				@vertex
 				fn vs(
-					@location(0) position: vec3<f32>
+					@location(0) vertex: vec3<f32>,
+					@location(1) center: vec3<f32>,
+					@location(2) right: vec3<f32>,
+					@location(3) up: vec3<f32>
 				) -> @builtin(position) vec4<f32> {
-					return gubo.proj * gubo.view * vec4<f32>(position, 1.0);
+					let corner = center
+						+ right * vertex.x
+						+ up * vertex.y;
+
+					return gubo.proj * gubo.view * vec4<f32>(corner, 1.0);
 				}
 
 				@fragment
@@ -225,14 +265,35 @@ export class GateOverlayRender {
 		this.device.queue.writeBuffer(this.matrixBuffer, 0, data);
 	}
 
-	updateCheckpoint(checkpoint) {
-		const vertices = getQuad(checkpoint);
+	#formatCheckpointToInstanceData(checkpoint) {
+		// Verify that orders corresponds to one in layout and shader
+		// otherwise can lead to rendering bugs.
+		return [...checkpoint.center, ...checkpoint.right.scale(checkpoint.width), ...checkpoint.up.scale(checkpoint.width)];
+	}
+
+	updateCheckpoints(checkpoints) {
+		checkpoints = checkpoints.slice(0, CHECKPOINT_DRAW_LIMIT);
 
 		const data = new Float32Array(
-			vertices.flatMap(v => [v[0], v[1], v[2]])
+			checkpoints.flatMap(this.#formatCheckpointToInstanceData)
 		);
+		this.device.queue.writeBuffer(this.instanceBuffer, 0, data);
+		this.checkpointCount = checkpoints.length;
+	}
 
-		this.device.queue.writeBuffer(this.vertexBuffer, 0, data);
+	updateCheckpointIndex(index, checkpoint) {
+		if (index < 0 || index >= this.checkpointCount)
+			return false;
+
+		const offset = 36; // 3 * float32x3
+
+		const data = new Float32Array(this.#formatCheckpointToInstanceData(checkpoint));
+		this.device.queue.writeBuffer(this.instanceBuffer, index * offset, data);
+		return true;
+	}
+
+	updateCheckpoint(checkpoint) {
+		this.updateCheckpoints([checkpoint]);
 	}
 }
 
