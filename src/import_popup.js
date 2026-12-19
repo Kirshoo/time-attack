@@ -1,3 +1,5 @@
+import { hashCheckpoints } from "./route.js"
+
 export function importFile(callback, file_extension = ".*") {
 	const input = document.createElement("input");
 
@@ -57,6 +59,23 @@ export function openRouteImport() {
 	}, ".route");
 }
 
+export function openLapImport() {
+	importFile(async (file) => {
+		const lap = JSON.parse(await file.text());
+
+		window.postMessage({
+			timeAttack: "import",
+			lap: lap,
+		}, location.origin);
+	}, ".lap");
+}
+
 export function downloadRoute(route) {
 	downloadToFile(route, "my-route.route");
+}
+
+export function downloadLap(lap, checkpoints) {
+	hashCheckpoints(checkpoints).then(checkpointHash => {
+		downloadToFile({routeHash: checkpointHash, sectors: lap.sector_times, time: lap.final_time}, "my-lap.lap");
+	});
 }

@@ -128,3 +128,20 @@ export class FreeOrderRoute extends RouteManager {
 		this.collected.clear();
 	}
 }
+
+// Hashing is from https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest#browser_compatibility
+export async function hashCheckpoints(checkpoints) {
+	const data = new TextEncoder().encode(JSON.stringify(checkpoints));
+
+	const hashbuffer = await crypto.subtle.digest("SHA-256", data);
+	if (Uint8Array.prototype.toHex) {
+		return new Uint8Array(hashbuffer).toHex();
+	}
+
+	const hashArray = Array.from(new Uint8Array(hashBuffer));
+	const hashHex = hashArray
+		.map((b) => b.toString(16).padStart(2, "0"))
+		.join("");
+
+	return hashHex;
+}
