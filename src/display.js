@@ -121,7 +121,7 @@ export class DisplayManager {
 		const checkpoints = route.getNextCheckpoints();
 		if (checkpoints.length === 0) return; // No new checkpoints
 
-		this.gate_renderer.updateCheckpoint(checkpoints[0]); // TODO: allow multiple checkpoints to be drawn
+		this.gate_renderer.updateCheckpoints(checkpoints);
 	}
 
 	subscribeRaceManager(raceManager) {
