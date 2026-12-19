@@ -63,6 +63,10 @@ export class RaceManager {
 		this.best_lap = null; // Can be changed to best lap from memory later on
 	}
 
+	setBestLap(newLap) {
+		this.best_lap = newLap;
+	}
+
 	isRacing() {
 		return this.route !== null && this.route.started && !this.route.completed;
 	}

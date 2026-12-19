@@ -57,6 +57,8 @@ const keybinds = [
 	{ name: "route-reset", displayName: "Reset Route", defaultValue: "Numpad9" },
 	{ name: "route-export", displayName: "Export Route", defaultValue: "Numpad7" },
 	{ name: "route-import", displayName: "Import Route", defaultValue: "Numpad2" },
+	{ name: "bestlap-export", displayName: "Export Best Lap", defaultValue: "Numpad4" },
+	{ name: "bestlap-import", displayName: "Import Best Lap", defaultValue: "Numpad1" },
 ]
 
 async function createAllKeybinds(div) {

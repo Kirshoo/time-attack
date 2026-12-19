@@ -1,9 +1,10 @@
 import { getPosition, getForward } from "./data_adapter.js"
-import { downloadRoute, openRouteImport } from "./import_popup.js"
+import { downloadRoute, openRouteImport, downloadLap, openLapImport } from "./import_popup.js"
 import { RouteBuilder } from "./route_builder.js"
 import { Checkpoint } from "./checkpoint.js"
 import { Vector } from "./math.js"
-import { SequentialRoute } from "./route.js"
+import { SequentialRoute, hashCheckpoints } from "./route.js"
+import { Lap } from "./lap.js"
 import { RaceManager } from "./race.js"
 import { DisplayManager } from "./display.js"
 import * as config from "./config.js"
@@ -92,6 +93,16 @@ const routeImportKey = registerKeybind(inputs, "route-import", "Numpad2", (e) =>
     openRouteImport();
 });
 
+const lapExportKey = registerKeybind(inputs, "bestlap-export", "Numpad4", (e) => {
+    if (!racer.route || !racer.best_lap) return;
+
+    downloadLap(racer.best_lap, racer.route.checkpoints);
+});
+
+const lapImportKey = registerKeybind(inputs, "bestlap-import", "Numpad1", (e) => {
+    openLapImport();
+});
+
 function setActiveRoute(newRoute) {
     if (!RaceManager.isValidRoute(newRoute)) {
         console.warn("Setting invalid route manager!");
@@ -135,6 +146,23 @@ window.addEventListener("message", (e) => {
             return;
 
         console.info("Loaded route with", m.checkpoints.length, "checkpoints!");
+    }
+
+    if (m.timeAttack === "import" && m.lap) {
+        if (racer.route === null) return;
+
+        hashCheckpoints(racer.route.checkpoints).then(currentRouteHash => {
+            const routeHash = m.lap.routeHash;
+
+            // Verify the lap is for this route checkpoints
+            if (routeHash !== currentRouteHash) {
+                console.info(currentRouteHash, routeHash);
+                return;
+            }
+
+            racer.setBestLap(new Lap(m.lap.sectors, m.lap.time));
+            console.info("Loaded lap for route with hash:", routeHash);
+        });
     }
 });
 
