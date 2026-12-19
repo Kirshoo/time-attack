@@ -226,6 +226,8 @@ export class GateOverlayRender {
 		return device.createShaderModule({
 			label: "Time Attack checkpoint overlay shader",
 			code: /* wgsl */ `
+				const CHECKPOINT_COLOR: vec4<f32> = vec4<f32>(0.1, 0.8, 0.2, 0.5);
+
 				struct GlobalUniformBinder {
 					view : mat4x4<f32>,
 					proj : mat4x4<f32>,
@@ -250,7 +252,7 @@ export class GateOverlayRender {
 
 				@fragment
 				fn fs() -> @location(0) vec4<f32> {
-					return vec4<f32>(0.1, 0.8, 0.2, 0.5);
+					return CHECKPOINT_COLOR;
 				}
 			`,
 		});
