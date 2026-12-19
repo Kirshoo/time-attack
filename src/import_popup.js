@@ -1,8 +1,8 @@
-export function openRouteImport() {
+export function importFile(callback, file_extension = ".*") {
 	const input = document.createElement("input");
 
 	input.type = "file";
-	input.accept = ".route";
+	input.accept = file_extension;
 	input.style.display = "none";
 
 	document.body.appendChild(input);
@@ -16,14 +16,9 @@ export function openRouteImport() {
 		}
 
 		try {
-			const route = JSON.parse(await file.text());
-
-			window.postMessage({
-				timeAttack: "import",
-				checkpoints: route,
-			}, location.origin);
+			await callback(file);
 		} catch (error) {
-			console.error("Route import failed:", error);
+			console.error("Import failed:", error);
 		} finally {
 			input.remove();
 		}
@@ -32,9 +27,9 @@ export function openRouteImport() {
 	input.click();
 }
 
-export function downloadRoute(route) {
+export function downloadToFile(jsonData, defaultName) {
 	const blob = new Blob(
-		[JSON.stringify(route, null, 2)],
+		[JSON.stringify(jsonData, null, 2)],
 		{ type: "application/json" }
 	);
 
@@ -42,11 +37,26 @@ export function downloadRoute(route) {
 
 	const link = document.createElement("a");
 	link.href = url;
-	link.download = "my-route.route";
+	link.download = defaultName;
 
 	document.body.appendChild(link);
 	link.click();
 	link.remove();
 
 	URL.revokeObjectURL(url);
+}
+
+export function openRouteImport() {
+	importFile(async (file) => {
+		const route = JSON.parse(await file.text());
+
+		window.postMessage({
+			timeAttack: "import",
+			checkpoints: route,
+		}, location.origin);
+	}, ".route");
+}
+
+export function downloadRoute(route) {
+	downloadToFile(route, "my-route.route");
 }
