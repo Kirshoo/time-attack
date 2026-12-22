@@ -3,6 +3,8 @@ import { RouteManager } from "../../route.js"
 
 export class RaceSystem extends System {
 	constructor() {
+		super();
+
 		this.route = null;
 
 		this.timing = new TimingManager();

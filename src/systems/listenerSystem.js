@@ -2,6 +2,8 @@ import { System } from "./system.js"
 
 export class ListenerSystem extends System {
 	constructor() {
+		super();
+
 		this.listenerRemovers = [];
 	}
 

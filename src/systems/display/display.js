@@ -5,6 +5,8 @@ import { waitForElement } from "../../utils.js"
 
 export class DisplaySystem extends ListenerSystem {
 	constructor() {
+		super();
+
 		this.renderer = new RendererManager();
 		this.display = new HUD();
 	}
