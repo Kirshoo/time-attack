@@ -36,6 +36,11 @@ export class DisplaySystem extends ListenerSystem {
 			this.updateGatesRendered(route);
 			this.display.setCheckpointTotal(route.totalCheckpoints);
 		});
+		this.registerCallback(coordinator, 'routeReset', e => {
+			const route = e.detail.route;
+
+			this.updateGatesRendered(route);
+		});
 
 		this.registerCallback(coordinator, 'checkpointCollected', e => {
 			const route = e.detail.route;
