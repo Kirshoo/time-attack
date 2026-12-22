@@ -133,9 +133,9 @@ export class FreeOrderRoute extends RouteManager {
 export async function hashCheckpoints(checkpoints) {
 	const data = new TextEncoder().encode(JSON.stringify(checkpoints));
 
-	const hashbuffer = await crypto.subtle.digest("SHA-256", data);
+	const hashBuffer = await crypto.subtle.digest("SHA-256", data);
 	if (Uint8Array.prototype.toHex) {
-		return new Uint8Array(hashbuffer).toHex();
+		return new Uint8Array(hashBuffer).toHex();
 	}
 
 	const hashArray = Array.from(new Uint8Array(hashBuffer));
