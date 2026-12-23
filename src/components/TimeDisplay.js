@@ -1,8 +1,8 @@
 import { ValueComponent } from "./ValueComponent.js"
 
 export class TimeDisplay extends ValueComponent {
-	constructor(milliseconds = 0) {
-		super(milliseconds);
+	constructor(seconds = 0) {
+		super(seconds);
 
 		this.parts = {};
 	}
@@ -33,9 +33,9 @@ export class TimeDisplay extends ValueComponent {
 	}
 
 	formatValue(time) {
-		const minutes = Math.floor(time / 60000);
-		const seconds = Math.floor(time / 1000) % 60;
-		const milliseconds = time % 1000;
+		const minutes = Math.floor(time / 60);
+		const seconds = Math.floor(time) % 60;
+		const milliseconds = Math.floor(time * 1000) % 1000;
 
 		this.parts.minutes.textContent = String(minutes).padStart(2, "0");
 		this.parts.seconds.textContent = String(seconds).padStart(2, "0");

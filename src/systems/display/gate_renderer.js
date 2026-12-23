@@ -1,5 +1,7 @@
 const CHECKPOINT_DRAW_LIMIT = 1000;
 
+export const OverlayCanvasID = "checkpoint-gate-overlay";
+
 export class GateOverlayRender {
 	constructor(overlay_canvas) {
 		this.canvas = overlay_canvas;
@@ -328,7 +330,7 @@ export class RendererManager {
 
 	#attachCanvas(reference_canvas, canvas) {
 		reference_canvas.parentElement.insertBefore(canvas, reference_canvas.nextSibling);
-		console.info("Overlay reattached");
+		console.info("Overlay attached");
 	}
 
 	render() {

@@ -17,7 +17,7 @@ export class DisplaySystem extends ListenerSystem {
 
 		waitForElement(`#${reference_canvas_id}`, async canvas => {
 			try {
-				await this.renderer.init(reference_canvas_id);
+				await this.renderer.init(canvas);
 				canvas.parentElement.appendChild(this.display.getVisual());
 				this.is_initialized = true;
 				console.info("Display System Ready!");
@@ -49,10 +49,10 @@ export class DisplaySystem extends ListenerSystem {
 
 			const referenceSector = e.detail.bestLap
 				? e.detail.bestLap.sectorTime(route.currentCheckpoint - 1)
-				: e.detail.lastSector;
+				: e.detail.sector;
 			this.display.setSectorReference(referenceSector);
 			this.display.setSector(e.detail.sector);
-			this.display.setSectorVisibility(e.detail.timestamp);
+			this.display.setSectorVisibility(Date.now());
 		});
 
 		this.registerCallback(coordinator, 'raceFinished', e => {
@@ -63,11 +63,16 @@ export class DisplaySystem extends ListenerSystem {
 		this.registerCallback(coordinator, 'raceStarted', e => {
 			this.display.setRaceTime(0);
 			this.display.setCheckpointCurrent(0);
+
+			const route = e.detail.route;
+			this.updateGatesRendered(route);
 		});
 
 		this.registerCallback(coordinator, 'raceTick', e => {
 			this.display.setRaceTime(e.detail.raceTime);
 		});
+
+		console.info("Display System initialized with coordinator!");
 	}
 
 	updateView(coordinator) {
@@ -85,7 +90,7 @@ export class DisplaySystem extends ListenerSystem {
 	updateGatesRendered(route) {
 		if (!route) return;
 
-		this.renderer.drawGates = !route.completed;
+		this.renderer.setDrawGates(!route.completed);
 
 		const checkpoints = route.getNextCheckpoints();
 		if (checkpoints.length === 0) return; // No new checkpoints

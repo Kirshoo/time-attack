@@ -28,14 +28,18 @@ export class LapManager {
 		this.previous = null;
 		this.best = null;
 	}
+	
+	setBest(lap) {
+		this.best = lap;
+	}
 
 	addSector(sector) {
 		this.current.addSector(sector);
-		setTime(this.current.final_time + sector.time);
+		this.setTime(this.current.final_time + sector.time);
 	}
 
 	setTime(time) {
-		this.current.final_time = time;
+		this.current.setTime(time);
 	}
 
 	startLap() {
@@ -46,6 +50,10 @@ export class LapManager {
 		this.previous = this.current;
 		
 		if (!this.best || this.best.final_time > this.current.final_time)
-			this.best = this.current;
+			this.setBest(this.current);
+	}
+
+	resetBest() {
+		this.best = null;
 	}
 }

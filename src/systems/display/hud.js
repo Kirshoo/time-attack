@@ -56,7 +56,7 @@ export class HUD extends VisualContainer {
 	}
 
 	setRaceTime(timeSeconds) {
-		this.raceTimer.setValue(timeSeconds * 1000);
+		this.raceTimer.setValue(timeSeconds);
 	}
 
 	setSectorReference(sector) {

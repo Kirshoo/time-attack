@@ -1,4 +1,5 @@
 import { System } from "./systems/system.js"
+import { Interval } from "./interval.js"
 import { FrameManager, CameraManager } from "./data_adapter"
 
 export class Coordinator {
@@ -35,7 +36,7 @@ export class Coordinator {
 			throw new TypeError("Only System instances can be attached.");
 		}
 
-		if (!this.systems.has(system)) return;
+		if (this.systems.has(system)) return;
 
 		this.systems.add(system);
 		system.init(this);

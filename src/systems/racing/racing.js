@@ -1,5 +1,8 @@
-import { System } from "./system.js"
+import { System } from "../system.js"
 import { RouteManager } from "../../route.js"
+import { LapManager } from "./lap.js"
+import { SectorManager } from "./sector.js"
+import { TimingManager } from "./timing.js"
 
 export class RaceSystem extends System {
 	constructor() {
@@ -14,6 +17,8 @@ export class RaceSystem extends System {
 		this.queuedEvents = [];
 	}
 
+	init(coordinator) {}
+
 	#queueEvent(type, details) {
 		this.queuedEvents.push({type, details});
 	}
@@ -22,7 +27,7 @@ export class RaceSystem extends System {
 		return route instanceof RouteManager && Object.getPrototypeOf(route) !== RouteManager.prototype;
 	}
 
-	get isRacing {
+	get isRacing() {
 		return this.route !== null && this.route.started && !this.route.completed;
 	}
 
@@ -33,6 +38,7 @@ export class RaceSystem extends System {
 		}
 
 		this.route = newRoute;
+		this.laps.resetBest();
 
 		this.#queueEvent('routeChanged', {
 			route: this.route,
@@ -52,8 +58,12 @@ export class RaceSystem extends System {
 		if (!this.isRacing) return;
 
 		this.#queueEvent('raceTick', {
+			deltaTime: this.timing.deltaTime,
 			raceTime: this.timing.time,
+
+			realDeltaTime: this.timing.realDeltaTime,
 			realTime: this.timing.realTime,
+
 			timestamp: this.timing.timestamp,
 		});
 	}
@@ -63,8 +73,8 @@ export class RaceSystem extends System {
 
 		const first = !this.route.started;
 		const collected = this.route.update(
-			previousFrame,
-			currentFrame
+			previousFrame.position,
+			currentFrame.position
 		);
 
 		if (collected.length === 0) return;
@@ -78,7 +88,6 @@ export class RaceSystem extends System {
 					route: this.route,
 					timestamp: this.timing.timestamp,
 				});
-				return;
 			}
 
 			const sector = this.sectors.record(this.timing.time, currentFrame.speed);
@@ -87,9 +96,7 @@ export class RaceSystem extends System {
 			this.#queueEvent('checkpointCollected', {
 				route: this.route,
 
-				lastSector: this.sectors.last,
-				currentSector: this.sectors.current,
-
+				sector: sector,
 				bestLap: this.laps.best,
 
 				elapsed: this.timing.time,
