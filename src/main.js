@@ -1,12 +1,14 @@
-import { getPosition, getForward } from "./data_adapter.js"
+import { FrameManager } from "./data_adapter.js"
 import { downloadRoute, openRouteImport, downloadLap, openLapImport } from "./import_popup.js"
 import { RouteBuilder } from "./route_builder.js"
 import { Checkpoint } from "./checkpoint.js"
 import { Vector } from "./math.js"
 import { SequentialRoute, hashCheckpoints } from "./route.js"
-import { Lap } from "./lap.js"
-import { RaceManager } from "./race.js"
-import { DisplayManager } from "./display.js"
+import { Lap } from "./systems/racing/lap.js"
+import { Coordinator } from "./coordinator.js"
+import { IntervalSource } from "./interval.js"
+import { RaceSystem } from "./systems/racing/racing.js"
+import { DisplaySystem } from "./systems/display/display.js"
 import * as config from "./config.js"
 import { InputRegistry, Keybind } from "./input_manager.js"
 
@@ -37,26 +39,13 @@ function registerKeybind(registry, name, defaultKey, handler) {
     return keybind;
 }
 
-const racer = new RaceManager();
-function createOnCheckpointHandler(raceManager) {
-    return (e) => {
-        const checkpoint = e.detail.checkpoint;
-        const car = e.detail.carState;
+const intervals = new IntervalSource(() => performance.now(), 1000);
+const coordinator = new Coordinator(intervals);
+const racer = new RaceSystem();
+const display = new DisplaySystem();
 
-        console.info({
-            position: checkpoint.center,
-            collected_on: car.frame,
-            collected_at: car.time,
-            collected_at_manager: raceManager.last_tick_timestamp,
-            total_time: raceManager.currentTime,
-        });
-    };
-}
-const checkpointHandler = createOnCheckpointHandler(racer);
-racer.events.addEventListener('checkpointCollected', checkpointHandler);
-
-const display = new DisplayManager();
-display.subscribeRaceManager(racer);
+const detachRacer = coordinator.attach(racer);
+const detachDisplay = coordinator.attach(display);
 
 let builder = new RouteBuilder();
 
@@ -67,8 +56,8 @@ const inputs = new InputRegistry();
 const checkpointAddKey = registerKeybind(inputs, "checkpoint-add", "Numpad5", (e) => {
     if (!builder) return;
 
-    console.info("Added checkpoint at", getPosition(racer.current_data));
-    builder.pushCheckpoint(getPosition(racer.current_data), getForward(racer.current_data), 30);
+    console.info("Added checkpoint at", coordinator.frames.current.position);
+    builder.pushCheckpoint(coordinator.frames.current.position, coordinator.frames.current.forward, 30);
 });
 
 const routeSaveKey = registerKeybind(inputs, "route-save", "Numpad8", (e) => {
@@ -94,9 +83,9 @@ const routeImportKey = registerKeybind(inputs, "route-import", "Numpad2", (e) =>
 });
 
 const lapExportKey = registerKeybind(inputs, "bestlap-export", "Numpad4", (e) => {
-    if (!racer.route || !racer.best_lap) return;
+    if (!racer.route || !racer.laps.best) return;
 
-    downloadLap(racer.best_lap, racer.route.checkpoints);
+    downloadLap(racer.laps.best, racer.route.checkpoints);
 });
 
 const lapImportKey = registerKeybind(inputs, "bestlap-import", "Numpad1", (e) => {
@@ -104,7 +93,7 @@ const lapImportKey = registerKeybind(inputs, "bestlap-import", "Numpad1", (e) =>
 });
 
 function setActiveRoute(newRoute) {
-    if (!RaceManager.isValidRoute(newRoute)) {
+    if (!RaceSystem.isValidRoute(newRoute)) {
         console.warn("Setting invalid route manager!");
         return false;
     }
@@ -121,16 +110,16 @@ window.addEventListener("message", (e) => {
 
     if (m.nfsu2 === 'feed-ready') {
         console.info("Feed updated:", m);
-        display.init(m.canvas);
+        display.initRendering(m.canvas);
         clearInterval(subscribeInterval);
     }
 
     if (m.nfsu2 === "car") {
-        racer.update(m);
+        coordinator.updateSimulation(m);
     }
 
     if (m.nfsu2 === "view") {
-        display.update(m);
+        coordinator.updateView(m);
     }
 
     if (m.timeAttack === "export") {
@@ -160,7 +149,7 @@ window.addEventListener("message", (e) => {
                 return;
             }
 
-            racer.setBestLap(new Lap(m.lap.sectors, m.lap.time));
+            racer.laps.setBest(new Lap(m.lap.sectors, m.lap.time));
             console.info("Loaded lap for route with hash:", routeHash);
         });
     }
